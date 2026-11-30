@@ -1,5 +1,11 @@
 == Changelog ==
 
+= 1.1.0 =
+
+**Added**
+
+* Grok image generation supports aspect ratio and orientation requests from WordPress AI features.
+
 = 1.0.5 =
 
 Release date: 24 November 2026

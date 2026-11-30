@@ -9,6 +9,7 @@ namespace WebberZone\Grok_Account;
 
 use WordPress\AiClient\Common\Exception\InvalidArgumentException;
 use WordPress\AiClient\Files\Enums\FileTypeEnum;
+use WordPress\AiClient\Files\Enums\MediaOrientationEnum;
 use WordPress\AiClient\Messages\Enums\ModalityEnum;
 use WordPress\AiClient\Providers\Contracts\ModelMetadataDirectoryInterface;
 use WordPress\AiClient\Providers\Models\DTO\ModelMetadata;
@@ -271,6 +272,11 @@ class Model_Directory implements ModelMetadataDirectoryInterface {
 			new SupportedOption( OptionEnum::outputModalities(), array( array( ModalityEnum::image() ) ) ),
 			new SupportedOption( OptionEnum::candidateCount() ),
 			new SupportedOption( OptionEnum::outputMimeType(), array( 'image/jpeg' ) ),
+			new SupportedOption( OptionEnum::outputMediaAspectRatio(), Image_Generation_Model::ASPECT_RATIOS ),
+			new SupportedOption(
+				OptionEnum::outputMediaOrientation(),
+				array( MediaOrientationEnum::square(), MediaOrientationEnum::landscape(), MediaOrientationEnum::portrait() )
+			),
 			new SupportedOption( OptionEnum::outputFileType(), array( FileTypeEnum::inline() ) ),
 		);
 		return new ModelMetadata( $id, $id, array( CapabilityEnum::imageGeneration() ), $options );

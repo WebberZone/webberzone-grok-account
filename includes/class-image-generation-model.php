@@ -26,12 +26,7 @@ if ( ! defined( 'WPINC' ) ) {
 class Image_Generation_Model extends AbstractOpenAiCompatibleImageGenerationModel {
 
 
-	/**
-	 * Parameters the xAI images endpoint accepts.
-	 *
-	 * @var string[]
-	 */
-	const ALLOWED_PARAMS = array( 'model', 'prompt', 'n', 'response_format' );
+	const ASPECT_RATIOS = array( '1:1', '16:9', '9:16', '4:3', '3:4', '3:2', '2:3', '2:1', '1:2', '20:9', '9:20', '21:9', '5:2' );
 
 	/**
 	 * {@inheritDoc}
@@ -41,8 +36,33 @@ class Image_Generation_Model extends AbstractOpenAiCompatibleImageGenerationMode
 	 * @param array $prompt List of messages.
 	 */
 	protected function prepareGenerateImageParams( array $prompt ): array {
-		$params                    = array_intersect_key( parent::prepareGenerateImageParams( $prompt ), array_flip( self::ALLOWED_PARAMS ) );
-		$params['response_format'] = 'b64_json';
+		$config = $this->getConfig();
+		$params = array(
+			'model'           => $this->metadata()->getId(),
+			'prompt'          => $this->preparePromptParam( $prompt ),
+			'response_format' => 'b64_json',
+		);
+
+		$candidate_count = $config->getCandidateCount() ?? ( $config->getCustomOptions()['n'] ?? null );
+		if ( null !== $candidate_count ) {
+			$params['n'] = $candidate_count;
+		}
+
+		$aspect_ratio = $config->getOutputMediaAspectRatio();
+		$orientation  = $config->getOutputMediaOrientation();
+		if ( null === $aspect_ratio && null !== $orientation ) {
+			$ratios       = array(
+				'square'    => '1:1',
+				'landscape' => '3:2',
+				'portrait'  => '2:3',
+			);
+			$aspect_ratio = $ratios[ (string) $orientation ];
+		}
+
+		if ( null !== $aspect_ratio ) {
+			$params['aspect_ratio'] = $aspect_ratio;
+		}
+
 		return $params;
 	}
 
