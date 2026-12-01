@@ -23,6 +23,7 @@
  * Requires PHP: 7.4
  * Requires at least: 7.0
  * GitHub Plugin URI: https://github.com/WebberZone/webberzone-grok-account/
+ * Update URI:  https://github.com/WebberZone/webberzone-grok-account
  */
 
 namespace WebberZone\Grok_Account;
@@ -95,6 +96,28 @@ function autoload( $class_name ) {
 	}
 }
 spl_autoload_register( __NAMESPACE__ . '\autoload' );
+
+if ( apply_filters( 'wzgka_enable_update_checks', true ) && is_readable( __DIR__ . '/vendor/autoload.php' ) ) {
+	require_once __DIR__ . '/vendor/autoload.php';
+	$update_checker = \YahnisElsts\PluginUpdateChecker\v6\PucFactory::buildUpdateChecker(
+		'https://github.com/WebberZone/webberzone-grok-account',
+		__FILE__,
+		'webberzone-grok-account'
+	);
+	$github_api     = $update_checker->getVcsApi();
+	if ( method_exists( $github_api, 'enableReleaseAssets' ) ) {
+		$github_api->enableReleaseAssets(
+			'/^webberzone-grok-account\.zip$/',
+			$github_api::REQUIRE_RELEASE_ASSETS
+		);
+	}
+	add_filter(
+		'puc_vcs_update_detection_strategies-webberzone-grok-account',
+		static function ( $strategies ) {
+			return array_intersect_key( $strategies, array( 'latest_release' => true ) );
+		}
+	);
+}
 
 /**
  * Checks that the WordPress AI Client and the base classes this plugin extends are available.
